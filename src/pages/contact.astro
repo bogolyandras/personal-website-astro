@@ -10,7 +10,7 @@ const endpoint = CONTACT_FORM_ENDPOINT ?? "/contact-endpoint";
 <BaseLayout pageTitle={pages.contact.title} description={pages.contact.description}>
     <h1>Contact me</h1>
     <p class="tagline">Send me a message and I'll get back to you by email.</p>
-    <form id="contact-form" class="contact-form" action={endpoint} method="post">
+    <form id="contact-form" action={endpoint} method="post">
         {/* Limits match the API's validation. */}
         <label for="contact-name">Name</label>
         <input id="contact-name" name="name" type="text" autocomplete="name" required maxlength="100" />

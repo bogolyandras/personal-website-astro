@@ -92,13 +92,13 @@ nav a:hover {
     color: var(--accent-hover);
 }
 
-/* Fields stack as blocks with margins (no flex gap), like the nav above. */
-.contact-form {
+/* Shared by all forms. Fields stack as blocks with margins (no flex gap), like the nav above. */
+form {
     margin-top: 2rem;
     max-width: 60ch;
 }
 
-.contact-form label {
+form label {
     display: block;
     margin-top: 1rem;
     margin-bottom: 0.35rem;
@@ -106,8 +106,8 @@ nav a:hover {
     font-weight: 500;
 }
 
-.contact-form input,
-.contact-form textarea {
+form input,
+form textarea {
     display: block;
     width: 100%;
     padding: 0.6rem 0.75rem;
@@ -118,17 +118,17 @@ nav a:hover {
     border-radius: 6px;
 }
 
-.contact-form textarea {
+form textarea {
     resize: vertical;
 }
 
-.contact-form input:focus,
-.contact-form textarea:focus {
+form input:focus,
+form textarea:focus {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
 }
 
-.contact-form button {
+form button {
     margin-top: 1.25rem;
     padding: 0.6rem 1.5rem;
     font: inherit;
@@ -141,11 +141,11 @@ nav a:hover {
     transition: background 0.15s;
 }
 
-.contact-form button:hover {
+form button:hover {
     background: var(--accent-hover);
 }
 
-.contact-form button:disabled {
+form button:disabled {
     opacity: 0.6;
     cursor: progress;
 }
