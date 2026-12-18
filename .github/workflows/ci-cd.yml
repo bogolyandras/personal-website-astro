@@ -60,7 +60,7 @@ jobs:
           path: dist/
 
       - name: Deploy to Bunny Storage
-        uses: bogolyandras/bunny-blue-green-deploy@b303e7aa61479963b19d529067e9aff0a1f14e92
+        uses: bogolyandras/bunny-blue-green-deploy@v1
         with:
           api-key: ${{ secrets.BUNNY_API_KEY }}
           pull-zone-id: ${{ secrets.BUNNY_PULL_ZONE_ID }}
