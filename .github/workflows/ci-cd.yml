@@ -59,14 +59,11 @@ jobs:
           name: dist
           path: dist/
 
-      # Runs on the runner's preinstalled Node, which executes .ts natively (22.18+).
       - name: Deploy to Bunny Storage
-        run: |
-          node --version
-          node scripts/deploy-bunny.ts
-        env:
-          BUNNY_API_KEY: ${{ secrets.BUNNY_API_KEY }}
-          BUNNY_PULL_ZONE_ID: ${{ secrets.BUNNY_PULL_ZONE_ID }}
-          BUNNY_STORAGE_ZONE_A: ${{ secrets.BUNNY_STORAGE_ZONE_A }}
-          BUNNY_STORAGE_ZONE_B: ${{ secrets.BUNNY_STORAGE_ZONE_B }}
-          BUNNY_STORAGE_ENDPOINT: ${{ vars.BUNNY_STORAGE_ENDPOINT }}
+        uses: bogolyandras/bunny-blue-green-deploy@b303e7aa61479963b19d529067e9aff0a1f14e92
+        with:
+          api-key: ${{ secrets.BUNNY_API_KEY }}
+          pull-zone-id: ${{ secrets.BUNNY_PULL_ZONE_ID }}
+          storage-zone-a: ${{ secrets.BUNNY_STORAGE_ZONE_A }}
+          storage-zone-b: ${{ secrets.BUNNY_STORAGE_ZONE_B }}
+          storage-endpoint: ${{ vars.BUNNY_STORAGE_ENDPOINT }}
