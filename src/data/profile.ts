@@ -23,6 +23,11 @@ export const pages = {
         title: "Tic-tac-toe",
         description: `Tic-tac-toe game by ${person.name}, playable in the browser; a desktop app is coming soon.`,
     },
+    kapu: {
+        path: "/kapu/",
+        title: "Kapu identity provider",
+        description: `Kapu, a small self-hosted OpenID Connect identity provider by ${person.name}, with its Terraform provider and admin web app, and how to run it in Docker and manage it with Terraform.`,
+    },
 };
 
 export const tictactoe = {
@@ -31,12 +36,53 @@ export const tictactoe = {
     desktopRepo: "https://github.com/bogolyandras/tictactoe-desktop",
 };
 
+export const kapu = {
+    summary: "A minimal, self-hosted OpenID Connect / OAuth 2.0 identity provider written in Go, with Terraform and web admin tooling around it.",
+    components: [
+        {
+            name: "kapu-idp-go",
+            kind: "Identity provider",
+            language: "Go",
+            href: "https://github.com/bogolyandras/kapu-idp-go",
+            summary:
+                "The server: a single binary with SQLite storage. Authorization code flow with mandatory PKCE, refresh token rotation, client credentials, ES256/RS256 signed JWTs, discovery, JWKS, revocation, introspection, RP-initiated logout and an admin REST API. Published as a multi-arch Docker image.",
+        },
+        {
+            name: "terraform-provider-kapu",
+            kind: "Terraform / OpenTofu provider",
+            language: "Go",
+            href: "https://github.com/bogolyandras/terraform-provider-kapu",
+            summary:
+                "Manages OAuth/OIDC clients and protected resources (audiences, scopes, groups, roles) as code through the admin API, authenticating with the client credentials grant.",
+        },
+        {
+            name: "kapu-idp-admin-fe",
+            kind: "Admin web app",
+            language: "TypeScript",
+            href: "https://github.com/bogolyandras/kapu-idp-admin-fe",
+            summary:
+                "A static React single-page app for managing users and role assignments. It signs in through the IdP itself with oidc-client-ts, built with Bun.",
+        },
+    ],
+    highlights: [
+        "Small and easy to self-host: one binary, one SQLite file.",
+        "Secure defaults: PKCE for every client, argon2id password hashing, hashed single-use codes, rate-limited logins.",
+        "Configuration as code: clients and resources live in Terraform state; the CLI is only for bootstrap.",
+        "No admin UI in the server: administration is a separate app that is a normal client of the IdP.",
+    ],
+};
+
 // Shown as cards on the home page; add an entry here to list another project.
 export const projects = [
     {
         title: "Tic-tac-toe",
         summary: "A tic-tac-toe game that runs in your browser. A desktop app is coming soon.",
         href: pages.tictactoe.path,
+    },
+    {
+        title: "Kapu identity provider",
+        summary: "A small self-hosted OpenID Connect identity provider in Go, with a Terraform provider and an admin web app.",
+        href: pages.kapu.path,
     },
 ];
 

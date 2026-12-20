@@ -1,0 +1,228 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { kapu, pages } from "../data/profile";
+
+const provider = kapu.components[1];
+
+const docker = `docker run -d --name kapu \\
+  -p 8080:8080 \\
+  -e KAPU_ISSUER=https://id.example.com \\
+  -e KAPU_DB_PATH=/data/kapu.db \\
+  -v kapu-data:/data \\
+  ghcr.io/bogolyandras/kapu-idp-go:latest`;
+
+const compose = `services:
+  kapu:
+    image: ghcr.io/bogolyandras/kapu-idp-go:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      KAPU_ISSUER: https://id.example.com
+      KAPU_DB_PATH: /data/kapu.db
+      KAPU_TRUSTED_PROXIES: 172.16.0.0/12   # your reverse proxy
+    volumes:
+      - kapu-data:/data
+
+volumes:
+  kapu-data:`;
+
+const bootstrap = `# the first admin (prompts for a password twice)
+docker exec -it kapu kapu-idp-go admin-user add --username alice --email alice@example.com
+
+# the one client Terraform needs; the secret is printed once
+docker exec -it kapu kapu-idp-go client add --id terraform --scope admin:config`;
+
+const providerTf = `terraform {
+  required_providers {
+    kapu = {
+      source = "bogolyandras/kapu"
+    }
+  }
+}
+
+provider "kapu" {
+  issuer        = "https://id.example.com"
+  client_id     = "terraform"
+  client_secret = var.kapu_client_secret
+}
+
+variable "kapu_client_secret" {
+  type      = string
+  sensitive = true
+}`;
+
+const resourceTf = `# An API (resource server): its audience, scopes and the roles that grant them.
+resource "kapu_resource" "billing" {
+  id       = "billing"
+  audience = "https://billing.example.com"
+  scopes   = ["billing:read", "billing:write"]
+
+  roles = [
+    { name = "viewer", scopes = ["billing:read"] },
+    { name = "editor", scopes = ["billing:read", "billing:write"] },
+  ]
+}
+
+# A machine client that calls the billing API (client_credentials).
+resource "kapu_client" "orders" {
+  id     = "orders-svc"
+  name   = "Orders service"
+  scopes = kapu_resource.billing.scopes
+}
+
+# A browser app: public client, authorization code + PKCE, can also sign users in to billing.
+resource "kapu_client" "web" {
+  id            = "web-app"
+  confidential  = false
+  scopes        = setunion(["openid", "profile", "email"], kapu_resource.billing.scopes)
+  redirect_uris = ["https://app.example.com/callback"]
+}
+
+output "orders_secret" {
+  value     = kapu_client.orders.client_secret
+  sensitive = true
+}`;
+
+const applyCmds = `export TF_VAR_kapu_client_secret=<secret printed by "client add">
+tofu init      # or: terraform init
+tofu apply
+tofu output -raw orders_secret`;
+
+const importCmd = `tofu import kapu_client.web web-app`;
+---
+
+<BaseLayout pageTitle={pages.kapu.title} description={pages.kapu.description}>
+    <p class="badges corner">
+        {kapu.components.map((c) => (
+            <a class="badge" href={c.href} target="_blank" rel="noopener"><span>source</span><span>{c.name}</span></a>
+        ))}
+    </p>
+    <h1>Kapu</h1>
+    <p class="tagline">{kapu.summary}</p>
+
+    <section class="cards plain" id="highlights">
+        <h2><a class="anchor" href="#highlights">Highlights</a></h2>
+        <ul>
+            {kapu.highlights.map((h) => (
+                <li><span>{h}</span></li>
+            ))}
+        </ul>
+    </section>
+
+    <section class="cards" id="components">
+        <h2><a class="anchor" href="#components">Components</a></h2>
+        <ul>
+            {kapu.components.map((c) => (
+                <li>
+                    <a href={c.href} target="_blank" rel="noopener">
+                        <strong>{c.name} · {c.kind}</strong>
+                        <span>{c.summary} ({c.language})</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </section>
+
+    <nav class="toc" aria-label="Contents">
+        <ul>
+            <li><a href="#highlights">Highlights</a></li>
+            <li><a href="#components">Components</a></li>
+            <li>
+                <a href="#getting-started">Getting started</a>
+                <ul>
+                    <li><a href="#docker">Run it in Docker</a></li>
+                    <li><a href="#bootstrap">Bootstrap</a></li>
+                    <li><a href="#terraform">Wire up Terraform or OpenTofu</a></li>
+                    <li><a href="#connect">Connect resources and clients</a></li>
+                    <li><a href="#apply">Apply</a></li>
+                    <li><a href="#good-to-know">Good to know</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+
+    <div class="guide" id="getting-started">
+        <h2><a class="anchor" href="#getting-started">Getting started</a></h2>
+        <h3 id="docker"><a class="anchor" href="#docker">1. Run it in Docker</a></h3>
+        <p>
+            CI publishes a multi-arch image (<code>linux/amd64</code> and <code>linux/arm64</code>, so a 64-bit Raspberry Pi works too) to GHCR.
+            The database is one SQLite file, so keep it on a volume. The image runs as <code>nonroot</code>, so the volume must be writable by that user.
+        </p>
+        <pre><code>{docker}</code></pre>
+        <p>Or with Docker Compose, behind a reverse proxy that terminates TLS:</p>
+        <pre><code>{compose}</code></pre>
+        <ul>
+            <li><code>KAPU_ISSUER</code> is the public base URL and must be <code>https</code> unless it points at localhost. Always set it in production.</li>
+            <li>Set <code>KAPU_TRUSTED_PROXIES</code> behind a proxy, otherwise the failed-login limiter only sees the proxy's address.</li>
+            <li>The server only rate-limits failed logins. Limit the other endpoints in the proxy (the repository has a recommended nginx configuration).</li>
+            <li>Signing keys are stored unencrypted in the database, so protect the volume like a private key.</li>
+            <li>Check it works: <code>/health</code> and <code>/.well-known/openid-configuration</code>.</li>
+        </ul>
+
+        <h3 id="bootstrap"><a class="anchor" href="#bootstrap">2. Bootstrap</a></h3>
+        <p>
+            There is no default user and the server has no admin UI. Two things are created by hand with the CLI inside the container: the first admin
+            and the <code>terraform</code> client. Everything else goes through the admin API.
+        </p>
+        <pre><code>{bootstrap}</code></pre>
+        <p>
+            Store the printed secret straight away; it cannot be retrieved later. The <code>terraform</code> client has only the <code>admin:config</code> scope,
+            so it can manage clients and resources but not users.
+        </p>
+
+        <h3 id="terraform"><a class="anchor" href="#terraform">3. Wire up Terraform or OpenTofu</a></h3>
+        <p>
+            The provider is <a href={provider.href} target="_blank" rel="noopener">{provider.name}</a>. It logs in with the <code>client_credentials</code> grant.
+            The settings can also come from <code>KAPU_ISSUER</code>, <code>KAPU_CLIENT_ID</code> and <code>KAPU_CLIENT_SECRET</code>.
+        </p>
+        <pre><code>{providerTf}</code></pre>
+
+        <h3 id="connect"><a class="anchor" href="#connect">4. Connect resources and clients</a></h3>
+        <p>
+            A <em>resource</em> is an API you want to protect. It has an audience, scopes, and roles that bundle scopes. A <em>client</em> is an app or service that signs in.
+            Connecting them means putting the resource's scopes into the client's <code>scopes</code>; referencing <code>kapu_resource.billing.scopes</code> also tells Terraform
+            to create the resource first.
+        </p>
+        <pre><code>{resourceTf}</code></pre>
+        <ul>
+            <li>
+                <strong>Machine clients</strong> (only <code>admin:config</code> and resource scopes) get the <code>client_credentials</code> grant. A token is for one resource, so a client that lists scopes of several resources must send <code>scope</code> when it asks for a token.
+            </li>
+            <li>
+                <strong>Browser apps</strong> use authorization code with mandatory PKCE. Redirect URIs must match exactly and be <code>https</code> (<code>http</code> only for localhost).
+            </li>
+            <li>
+                A user only gets a resource scope if one of their roles grants it. Users and role assignments are managed in the
+                <a href={kapu.components[2].href} target="_blank" rel="noopener">admin web app</a>, not in Terraform.
+            </li>
+            <li>
+                The API behind the resource checks the token's signature, <code>iss</code>, <code>exp</code>, its own audience in <code>aud</code> and then the <code>scope</code> claim, using the keys at <code>/jwks</code>.
+                A missing <code>sub</code> means a machine caller.
+            </li>
+            <li>
+                For apps such as Forgejo, a resource can also list <code>groups</code>, and roles grant them; they appear in the <code>groups</code> claim when the client requests the <code>groups</code> scope.
+            </li>
+        </ul>
+
+        <h3 id="apply"><a class="anchor" href="#apply">5. Apply</a></h3>
+        <pre><code>{applyCmds}</code></pre>
+        <p>Confidential clients expose a generated <code>client_secret</code> (sensitive, returned by the server only once), so mark outputs sensitive and keep the state private.</p>
+
+        <h3 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h3>
+        <ul>
+            <li>
+                Creating a client or resource whose ID already exists fails, because the API's <code>PUT</code> would overwrite it. Import it first, for example <code>{importCmd}</code>; an imported client has an empty <code>client_secret</code>.
+            </li>
+            <li>The provider's own <code>terraform</code> client is not managed by Terraform, because <code>admin:config</code> cannot be granted through the API.</li>
+            <li>A scope that a client still lists cannot be removed from a resource, and a resource cannot be deleted while a client lists its scopes. Referencing the resource from the client lets the dependency graph order this.</li>
+            <li>Upgrade in this order when groups are involved: the server, then the provider, then add groups. An older provider would clear existing groups.</li>
+        </ul>
+    </div>
+
+    <nav>
+        <ul>
+            <li><a href="/">Go home</a></li>
+        </ul>
+    </nav>
+</BaseLayout>
