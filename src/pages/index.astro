@@ -1,20 +1,41 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { pages, person, profiles } from "../data/profile";
+import { pages, person, profiles, projects } from "../data/profile";
 
-const links = [profiles.github, profiles.linkedin, profiles.credly];
+const links = [profiles.linkedin, profiles.github, profiles.credly];
 ---
 
 <BaseLayout pageTitle={pages.home.title} description={pages.home.description}>
   <h1>{person.name}</h1>
   <p class="tagline">{person.title}</p>
-  <nav>
+
+  <p class="cta"><a class="button" href={pages.contact.path}>Contact me</a></p>
+
+  <section class="cards">
+    <h2>Projects</h2>
     <ul>
-      <li><a href="/contact/">Contact me</a></li>
-      <li><a href={pages.tictactoe.path}>Tic-tac-toe</a></li>
-      {links.map((link) => (
-        <li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>
+      {projects.map((project) => (
+        <li>
+          <a href={project.href}>
+            <strong>{project.title}</strong>
+            <span>{project.summary}</span>
+          </a>
+        </li>
       ))}
     </ul>
-  </nav>
+  </section>
+
+  <section class="cards">
+    <h2>Social links</h2>
+    <ul>
+      {links.map((link) => (
+        <li>
+          <a href={link.href} target="_blank" rel="noopener">
+            <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={link.icon} /></svg>{link.label}</strong>
+            <span>{link.description}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </BaseLayout>

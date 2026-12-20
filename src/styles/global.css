@@ -89,6 +89,89 @@ nav a:hover {
     color: var(--accent-hover);
 }
 
+/* Home page. Same no-flex-gap approach as the nav: margins and inline-blocks only. */
+.cta {
+    margin-top: 1.75rem;
+}
+
+.button {
+    display: inline-block;
+    padding: 0.65rem 1.5rem;
+    font-weight: 600;
+    color: var(--bg);
+    background: var(--accent);
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+.button:hover {
+    background: var(--accent-hover);
+}
+
+/* Card sections (projects, profiles) share one style. */
+.cards {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.25rem;
+}
+
+.cards h2 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.cards ul {
+    list-style: none;
+}
+
+.cards li {
+    margin-top: 0.75rem;
+}
+
+.cards a {
+    display: block;
+    max-width: 60ch;
+    padding: 0.9rem 1rem;
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: border-color 0.15s;
+}
+
+.cards a:hover {
+    border-color: var(--accent);
+}
+
+.cards strong {
+    display: block;
+    color: var(--accent);
+}
+
+.cards span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+}
+
+/* Profile descriptions are lowercase in profile.ts because /llms.txt reuses them mid-sentence. */
+.cards span::first-letter {
+    text-transform: uppercase;
+}
+
+.cards svg {
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.5em;
+    vertical-align: -0.2em;
+    fill: currentColor;
+}
+
 /* Shared by all forms. Fields stack as blocks with margins (no flex gap), like the nav above. */
 form {
     margin-top: 2rem;
