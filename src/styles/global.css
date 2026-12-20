@@ -216,6 +216,19 @@ form button:disabled {
     background: var(--accent-hover);
 }
 
+.screenshot {
+    display: inline-block;
+    margin-top: 1.25rem;
+    max-width: 100%;
+}
+
+.screenshot img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
 .note {
     margin-top: 1.25rem;
     color: var(--muted);

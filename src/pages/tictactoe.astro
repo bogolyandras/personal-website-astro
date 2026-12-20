@@ -1,6 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { pages, tictactoe } from "../data/profile";
+import bigDark from "../images/tictactoe-big-dark.png";
+import bigLight from "../images/tictactoe-big-light.png";
+import smallDark from "../images/tictactoe-small-dark.png";
+import smallLight from "../images/tictactoe-small-light.png";
 ---
 
 <BaseLayout pageTitle={pages.tictactoe.title} description={pages.tictactoe.description}>
@@ -15,6 +19,15 @@ import { pages, tictactoe } from "../data/profile";
             <li><a href={tictactoe.webApp}>Play the web app</a></li>
         </ul>
     </nav>
+    {/* The first matching <source> wins: small screens get the small shots, dark mode the dark ones. */}
+    <a class="screenshot" href={tictactoe.webApp}>
+        <picture>
+            <source srcset={smallDark.src} media="(max-width: 39.99rem) and (prefers-color-scheme: dark)" width={smallDark.width} height={smallDark.height} />
+            <source srcset={smallLight.src} media="(max-width: 39.99rem)" width={smallLight.width} height={smallLight.height} />
+            <source srcset={bigDark.src} media="(prefers-color-scheme: dark)" width={bigDark.width} height={bigDark.height} />
+            <img src={bigLight.src} width={bigLight.width} height={bigLight.height} alt="Screenshot of the tic-tac-toe game" />
+        </picture>
+    </a>
     <p class="note">The desktop app is coming soon.</p>
     <nav>
         <ul>
