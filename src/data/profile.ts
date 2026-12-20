@@ -18,6 +18,17 @@ export const pages = {
         title: "Contact",
         description: `Contact form for sending ${person.name} a message, answered by email.`,
     },
+    tictactoe: {
+        path: "/tictactoe/",
+        title: "Tic-tac-toe",
+        description: `Tic-tac-toe game by ${person.name}, playable in the browser; a desktop app is coming soon.`,
+    },
+};
+
+export const tictactoe = {
+    webApp: "https://tictactoe.bogolyandras.com/",
+    webRepo: "https://github.com/bogolyandras/tictactoe-web",
+    desktopRepo: "https://github.com/bogolyandras/tictactoe-desktop",
 };
 
 // Kept out of `pages` so it isn't listed in /llms.txt.

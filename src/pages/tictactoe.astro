@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { pages, tictactoe } from "../data/profile";
+---
+
+<BaseLayout pageTitle={pages.tictactoe.title} description={pages.tictactoe.description}>
+    <p class="badges corner">
+        <a class="badge" href={tictactoe.webRepo} target="_blank" rel="noopener"><span>source</span><span>tictactoe-web</span></a>
+        <a class="badge" href={tictactoe.desktopRepo} target="_blank" rel="noopener"><span>source</span><span>tictactoe-desktop</span></a>
+    </p>
+    <h1>Tic-tac-toe</h1>
+    <p class="tagline">A tic-tac-toe game that runs in your browser.</p>
+    <nav>
+        <ul>
+            <li><a href={tictactoe.webApp}>Play the web app</a></li>
+        </ul>
+    </nav>
+    <p class="note">The desktop app is coming soon.</p>
+    <nav>
+        <ul>
+            <li><a href="/">Go home</a></li>
+        </ul>
+    </nav>
+</BaseLayout>

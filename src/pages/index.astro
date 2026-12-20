@@ -11,6 +11,7 @@ const links = [profiles.github, profiles.linkedin, profiles.credly];
   <nav>
     <ul>
       <li><a href="/contact/">Contact me</a></li>
+      <li><a href={pages.tictactoe.path}>Tic-tac-toe</a></li>
       {links.map((link) => (
         <li><a href={link.href} target="_blank" rel="noopener">{link.label}</a></li>
       ))}
